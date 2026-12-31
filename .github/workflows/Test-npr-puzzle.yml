@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Test NPR RSS feed
+      - name: Inspect NPR RSS feed
         run: |
           python - <<'PY'
           import urllib.request
@@ -25,30 +25,20 @@ jobs:
           with urllib.request.urlopen(req, timeout=60) as response:
               root = ET.fromstring(response.read())
 
-          found = 0
+          print("Feed title:", root.findtext(".//channel/title"))
+          print("=" * 60)
 
-          for item in root.findall(".//item"):
-              title = item.findtext("title", "")
+          items = root.findall(".//item")
+          print("Total episodes:", len(items))
 
-              if "sunday puzzle" not in title.lower():
-                  continue
-
-              found += 1
-              enclosure = item.find("enclosure")
-
-              print("=" * 60)
-              print("Title:", title)
+          for item in items[:40]:
+              print("-" * 60)
+              print("Title:", item.findtext("title"))
               print("Date:", item.findtext("pubDate"))
-              print("GUID:", item.findtext("guid"))
-              print("Link:", item.findtext("link"))
 
+              enclosure = item.find("enclosure")
               if enclosure is not None:
-                  print("Audio URL:", enclosure.get("url"))
-                  print("Audio type:", enclosure.get("type"))
-                  print("Audio size:", enclosure.get("length"))
-              else:
-                  print("No audio enclosure found")
+                  print("Audio:", enclosure.get("url"))
 
           print("=" * 60)
-          print("Sunday Puzzle episodes found:", found)
           PY
