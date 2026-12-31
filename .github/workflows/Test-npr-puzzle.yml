@@ -23,22 +23,40 @@ jobs:
           )
 
           with urllib.request.urlopen(req, timeout=60) as response:
-              root = ET.fromstring(response.read())
+              data = response.read()
 
-          print("Feed title:", root.findtext(".//channel/title"))
-          print("=" * 60)
-
+          root = ET.fromstring(data)
           items = root.findall(".//item")
-          print("Total episodes:", len(items))
 
-          for item in items[:40]:
-              print("-" * 60)
-              print("Title:", item.findtext("title"))
-              print("Date:", item.findtext("pubDate"))
+          print("RSS root:", root.tag)
+          print("Items found:", len(items))
+          print()
 
-              enclosure = item.find("enclosure")
-              if enclosure is not None:
-                  print("Audio:", enclosure.get("url"))
+          matches = []
 
-          print("=" * 60)
+          for item in items:
+              title = item.findtext("title", "")
+              description = item.findtext("description", "")
+
+              if "sunday puzzle" in (title + " " + description).lower():
+                  matches.append(item)
+
+          print("Sunday Puzzle matches:", len(matches))
+          print()
+
+          if matches:
+              for item in matches:
+                  print("=" * 60)
+                  print("TITLE:", item.findtext("title"))
+                  print("DATE:", item.findtext("pubDate"))
+                  print("LINK:", item.findtext("link"))
+
+                  enclosure = item.find("enclosure")
+                  if enclosure is not None:
+                      print("AUDIO:", enclosure.get("url"))
+          else:
+              print("Here are the available episode titles:")
+              for item in items[:20]:
+                  print("-", item.findtext("title", "No title"))
+
           PY
